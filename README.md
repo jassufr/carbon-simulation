@@ -1,6 +1,6 @@
 # Carbon Atom Quantum Simulation
 
-A real-time **C++20 / OpenGL 3.3** quantum orbital visualizer for the **Carbon atom ($Z = 6$, $1s^2 2s^2 2p^2$)**, inspired by [kavan's *Simulating Atoms in C++*](https://www.youtube.com/watch?v=OSAOh4L41Wg) (`kavan010/Atoms`).
+A real-time **C++20 / OpenGL 3.3** quantum orbital visualizer for the **Carbon atom ($Z = 6$, $1s^2 2s^2 2p^2$)**.
 
 ## Features
 
@@ -42,7 +42,7 @@ cmake --build build -j 8
 
 ## Next Steps (Planned)
 
-- Optional **volumetric GPU raymarcher** mode (similar to kavan's raytracer build)
+- Optional **volumetric GPU raymarcher** mode
 - Optional toggleable **Carbon-12 nucleus cluster** (6 protons + 6 neutrons)
 
 ## Reference
