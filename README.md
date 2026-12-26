@@ -40,11 +40,6 @@ cmake --build build -j 8
 ./build/carbon_simulation.exe
 ```
 
-## Next Steps (Planned)
-
-- Optional **volumetric GPU raymarcher** mode
-- Optional toggleable **Carbon-12 nucleus cluster** (6 protons + 6 neutrons)
-
 ## Reference
 
 - Video: [Simulating Atoms in C++ — kavan](https://www.youtube.com/watch?v=OSAOh4L41Wg)
