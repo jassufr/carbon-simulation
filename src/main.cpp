@@ -43,19 +43,20 @@ std::string resolveShaderDir(const char* argv0) {
 }
 
 void mouseButtonCallback(GLFWwindow* window, int button, int action, int /*mods*/) {
-    if (ImGui::GetIO().WantCaptureMouse) {
-        return;
-    }
     auto* state = static_cast<InputState*>(glfwGetWindowUserPointer(window));
     if (!state) return;
 
-    if (button == GLFW_MOUSE_BUTTON_LEFT) {
-        if (action == GLFW_PRESS) {
-            state->dragging = true;
-            glfwGetCursorPos(window, &state->lastX, &state->lastY);
-        } else if (action == GLFW_RELEASE) {
-            state->dragging = false;
-        }
+    if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE) {
+        state->dragging = false;
+        return;
+    }
+    if (ImGui::GetIO().WantCaptureMouse) {
+        return;
+    }
+
+    if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+        state->dragging = true;
+        glfwGetCursorPos(window, &state->lastX, &state->lastY);
     }
 }
 
@@ -159,7 +160,23 @@ int main(int /*argc*/, char** argv) {
     std::cout << "OpenGL: " << glGetString(GL_VERSION)
               << " | Renderer: " << glGetString(GL_RENDERER) << "\n";
 
-    // ImGui setup
+    carbon::SimulationParams simParams;
+    carbon::RenderSettings renderSettings;
+    carbon::PointCloudRenderer renderer;
+
+    // Register app input callbacks BEFORE ImGui_ImplGlfw_InitForOpenGL so ImGui
+    // chains onto them instead of having its own callbacks overwritten.
+    InputState input;
+    input.simParams = &simParams;
+    input.renderSettings = &renderSettings;
+    glfwSetWindowUserPointer(window, &input);
+    glfwSetMouseButtonCallback(window, mouseButtonCallback);
+    glfwSetCursorPosCallback(window, cursorPosCallback);
+    glfwSetScrollCallback(window, scrollCallback);
+    glfwSetKeyCallback(window, keyCallback);
+    glfwSetFramebufferSizeCallback(window, framebufferSizeCallback);
+
+    // ImGui setup (install_callbacks = true chains onto the callbacks registered above)
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGui_ImplGlfw_InitForOpenGL(window, true);
@@ -167,10 +184,6 @@ int main(int /*argc*/, char** argv) {
 
     carbon::ControlPanel controlPanel;
     controlPanel.applyStyle();
-
-    carbon::SimulationParams simParams;
-    carbon::RenderSettings renderSettings;
-    carbon::PointCloudRenderer renderer;
 
     const std::string shaderDir = resolveShaderDir(argv[0]);
     if (!renderer.init(shaderDir)) {
@@ -182,16 +195,6 @@ int main(int /*argc*/, char** argv) {
         glfwTerminate();
         return 1;
     }
-
-    InputState input;
-    input.simParams = &simParams;
-    input.renderSettings = &renderSettings;
-    glfwSetWindowUserPointer(window, &input);
-    glfwSetMouseButtonCallback(window, mouseButtonCallback);
-    glfwSetCursorPosCallback(window, cursorPosCallback);
-    glfwSetScrollCallback(window, scrollCallback);
-    glfwSetKeyCallback(window, keyCallback);
-    glfwSetFramebufferSizeCallback(window, framebufferSizeCallback);
 
     // Initial orbital sampling
     auto orbitals = carbon::buildCarbonOrbitals(simParams.hybridization);
