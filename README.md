@@ -49,3 +49,4 @@ cmake --build build -j 8
 
 - Video: [Simulating Atoms in C++ — kavan](https://www.youtube.com/watch?v=OSAOh4L41Wg)
 - Reference repo: [kavan010/Atoms](https://github.com/kavan010/Atoms)
+- Built with: [Google Antigravity](https://antigravity.google)
